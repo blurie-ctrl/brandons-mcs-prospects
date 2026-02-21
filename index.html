@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brandon's MCS Prospects</title>
+    <style>
+        :root {
+            --color-bg-primary: #fcfcf9;
+            --color-bg-secondary: #ffffff;
+            --color-text-primary: #134252;
+            --color-text-secondary: #626c71;
+            --color-accent: #218095;
+            --color-accent-hover: #1d7480;
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-card-bg: #fffffe;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg-primary: #1f2121;
+                --color-bg-secondary: #262828;
+                --color-text-primary: #f5f5f5;
+                --color-text-secondary: #a7a9a9;
+                --color-accent: #32b8c6;
+                --color-accent-hover: #2da6b2;
+                --color-border: rgba(119, 124, 124, 0.3);
+                --color-card-bg: #2e3030;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .btn-download {
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-download:hover {
+            background: var(--color-accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(33, 128, 149, 0.3);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--color-card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--color-accent);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-box, .filter-select {
+            padding: 10px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: var(--color-card-bg);
+            color: var(--color-text-primary);
+            transition: border-color 0.2s ease;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--color-accent);
+        }
+
+        .filter-select {
+            min-width: 200px;
+        }
+
+        .table-container {
+            background: var(--color-card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--color-bg-secondary);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--color-text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--color-border);
+            color: var(--color-text-secondary);
+            font-size: 0.95rem;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--color-bg-primary);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .company-name {
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .location {
+            color: var(--color-accent);
+        }
+
+        .business-type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .business-type-d2c {
+            background: rgba(33, 128, 149, 0.15);
+            color: var(--color-accent);
+            border: 1px solid rgba(33, 128, 149, 0.3);
+        }
+
+        .business-type-agency {
+            background: rgba(94, 82, 64, 0.15);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .business-type-d2c {
+                background: rgba(50, 184, 198, 0.15);
+                color: var(--color-accent);
+                border: 1px solid rgba(50, 184, 198, 0.3);
+            }
+        }
+
+        .no-results {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--color-text-secondary);
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 800px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Brandon's MCS Prospects</h1>
+        <button class="btn-download" onclick="downloadCSV()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            Download CSV
+        </button>
+    </div>
+
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-label">Total Companies</div>
+            <div class="stat-value" id="totalCount">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Locations</div>
+            <div class="stat-value" id="locationCount">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Currently Showing</div>
+            <div class="stat-value" id="filteredCount">0</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <input 
+            type="text" 
+            class="search-box" 
+            id="searchBox" 
+            placeholder="Search by company name, location, or description..."
+        >
+        <select class="filter-select" id="locationFilter">
+            <option value="">All Locations</option>
+        </select>
+        <select class="filter-select" id="typeFilter">
+            <option value="">All Types</option>
+            <option value="D2C">D2C</option>
+            <option value="Agency">Agency</option>
+        </select>
+    </div>
+
+    <div class="table-container">
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Type</th>
+                    <th>HQ Location</th>
+                    <th>Summary</th>
+                    <th>Israel Connection</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const rawData = [
+            {"Company Name":"IL MAKIAGE","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"A prestige beauty brand using AI-driven quizzes to find matches.","Israel Connection":"Founded by Oran Holtzman and Shiran Holtzman-Erel; R&D center in Israel."},
+            {"Company Name":"AHAVA","Business Type":"D2C","HQ Location":"Holon, Israel","1-Sentence Summary":"A global skincare leader utilizing minerals from the Dead Sea.","Israel Connection":"Headquartered in Israel with manufacturing and research operations."},
+            {"Company Name":"Premier Dead Sea","Business Type":"D2C","HQ Location":"Airport City, Israel","1-Sentence Summary":"Luxury skincare brand combining Dead Sea minerals with science.","Israel Connection":"Israeli-founded and based major exporter."},
+            {"Company Name":"Minus 417","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Boutique wellness brand focusing on natural skincare products.","Israel Connection":"Headquartered in Israel targeting eco-conscious consumers."},
+            {"Company Name":"Olea Essence","Business Type":"D2C","HQ Location":"Sea of Galilee, Israel","1-Sentence Summary":"Olive oil-based skincare and cosmetics brand.","Israel Connection":"Israeli-founded and based using local agricultural resources."},
+            {"Company Name":"FARAN Cosmetics","Business Type":"D2C","HQ Location":"Mitzpe Ramon, Israel","1-Sentence Summary":"Natural beauty brand specializing in organic products.","Israel Connection":"Israeli-founded and headquartered in the Negev Desert."},
+            {"Company Name":"Promise Cosmetics","Business Type":"D2C","HQ Location":"Ramat HaSharon, Israel","1-Sentence Summary":"Performance-driven skincare offering targeted solutions.","Israel Connection":"Founded and headquartered in Israel."},
+            {"Company Name":"Christina Cosmeceuticals","Business Type":"D2C","HQ Location":"Petah Tikva, Israel","1-Sentence Summary":"Professional skincare brand providing clinical-grade treatments.","Israel Connection":"Founded and manufactured in Israel."},
+            {"Company Name":"Moraz Medical Herbs","Business Type":"D2C","HQ Location":"Netanya, Israel","1-Sentence Summary":"Therapeutic skincare brand using herbal extracts.","Israel Connection":"Founded and based in Israel."},
+            {"Company Name":"Lilit Cosmetics","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Premium beauty distributor and brand owner.","Israel Connection":"Veteran Israeli beauty company with deep roots."},
+            {"Company Name":"Sabon","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Luxury bath and body brand known for artisan products.","Israel Connection":"Founded and headquartered in Israel with global reach."},
+            {"Company Name":"Lavido","Business Type":"D2C","HQ Location":"Kerem Maharal, Israel","1-Sentence Summary":"Natural skincare combining organic botanicals with biotech.","Israel Connection":"Israeli-founded using locally sourced ingredients."},
+            {"Company Name":"Tamar Cosmetics","Business Type":"D2C","HQ Location":"Ramat Gan, Israel","1-Sentence Summary":"Cosmetics manufacturer and private label specialist.","Israel Connection":"Established Israeli company with domestic and export operations."},
+            {"Company Name":"Anna Lotan","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Professional skincare focusing on salon-quality products.","Israel Connection":"Israeli-founded and based brand with clinical approach."},
+            {"Company Name":"Sea of Spa","Business Type":"D2C","HQ Location":"Holon, Israel","1-Sentence Summary":"Dead Sea minerals-based body care and cosmetics.","Israel Connection":"Founded and manufactured in Israel with Dead Sea focus."},
+            {"Company Name":"CNC Cosmetic","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Innovative skincare brand blending nature and science.","Israel Connection":"Israeli-founded and based with research-driven approach."},
+            {"Company Name":"Tapuach","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Israeli beauty products distributor and retailer.","Israel Connection":"Major Israeli distributor with local and international brands."},
+            {"Company Name":"Nonie of Beverly Hills","Business Type":"D2C","HQ Location":"Beverly Hills, CA (Israeli-founded)","1-Sentence Summary":"Professional cosmetics brand targeting makeup artists.","Israel Connection":"Founded by Israeli entrepreneur with Israeli design team."},
+            {"Company Name":"ObviouslyLab","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Smart skincare brand with personalized formulas.","Israel Connection":"Israeli tech-driven beauty startup."},
+            {"Company Name":"MonoGen","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Beauty technology company focused on sustainable innovation.","Israel Connection":"Israeli-founded biotech beauty innovator."},
+            {"Company Name":"Kamedis","Business Type":"D2C","HQ Location":"Ramat Gan, Israel","1-Sentence Summary":"Dermatology-inspired skincare for sensitive skin conditions.","Israel Connection":"Israeli-founded with clinical research backing."},
+            {"Company Name":"Petreet","Business Type":"D2C","HQ Location":"Netanya, Israel","1-Sentence Summary":"Natural skincare brand featuring olive-based formulations.","Israel Connection":"Israeli-founded and produced using regional ingredients."},
+            {"Company Name":"SEA Cosmetics","Business Type":"D2C","HQ Location":"Holon, Israel","1-Sentence Summary":"Dead Sea minerals beauty and wellness brand.","Israel Connection":"Israeli-founded and manufactured with Dead Sea sourcing."},
+            {"Company Name":"Camomile Beauty","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Natural beauty brand focused on herbal and botanical formulas.","Israel Connection":"Israeli-founded with locally inspired ingredients."},
+            {"Company Name":"Dead Sea Cosmetics","Business Type":"D2C","HQ Location":"Holon, Israel","1-Sentence Summary":"Affordable Dead Sea mineral-based cosmetics.","Israel Connection":"Israeli-founded and produced for export markets."},
+            {"Company Name":"Shemen Amour","Business Type":"D2C","HQ Location":"Jerusalem, Israel","1-Sentence Summary":"Artisan beauty oils using regional botanicals.","Israel Connection":"Small Israeli producer with traditional formulation methods."},
+            {"Company Name":"BioCosmetics","Business Type":"D2C","HQ Location":"Ramat Gan, Israel","1-Sentence Summary":"Scientific skincare leveraging biotechnology.","Israel Connection":"Israeli-founded biotech beauty company."},
+            {"Company Name":"Moroccanoil","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Luxury haircare brand famous for argan oil products.","Israel Connection":"Founded in Israel and headquartered in Tel Aviv."},
+            {"Company Name":"Sela Beauty","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Beauty products importer and distributor in Israel.","Israel Connection":"Major Israeli distributor serving domestic market."},
+            {"Company Name":"Care & Beauty Line","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Wholesale distributor of international beauty brands in Israel.","Israel Connection":"Leading Israeli beauty distributor and retailer."},
+            {"Company Name":"Careline","Business Type":"D2C","HQ Location":"Petah Tikva, Israel","1-Sentence Summary":"Affordable Israeli cosmetics brand with wide product range.","Israel Connection":"Established Israeli cosmetics manufacturer and retailer."},
+            {"Company Name":"Adam Cosmetics","Business Type":"D2C","HQ Location":"Caesarea, Israel","1-Sentence Summary":"Private label and branded cosmetics manufacturer.","Israel Connection":"Israeli manufacturer with export focus."},
+            {"Company Name":"Dr. Fischer","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Personal care and dermocosmetics brand for sensitive skin.","Israel Connection":"Heritage Israeli brand with dermatological focus."},
+            {"Company Name":"Palladio Beauty Group","Business Type":"D2C","HQ Location":"Los Angeles, CA (Israeli co-founded)","1-Sentence Summary":"Mineral-based makeup and skincare brand.","Israel Connection":"Co-founded by Israeli entrepreneur with ongoing Israeli involvement."},
+            {"Company Name":"HydroPeptide","Business Type":"D2C","HQ Location":"Scottsdale, AZ (Israeli co-founded)","1-Sentence Summary":"Professional skincare brand featuring peptide technology.","Israel Connection":"Co-founded by Israeli skincare expert."},
+            {"Company Name":"UpCircle Beauty","Business Type":"D2C","HQ Location":"London, UK (Israeli co-founded)","1-Sentence Summary":"Sustainable beauty brand upcycling food industry byproducts.","Israel Connection":"Co-founded by Israeli entrepreneur with sustainability focus."},
+            {"Company Name":"Shavit","Business Type":"D2C","HQ Location":"Netanya, Israel","1-Sentence Summary":"Beauty products manufacturer and contract manufacturer.","Israel Connection":"Long-established Israeli cosmetics producer."},
+            {"Company Name":"Natural Sea Beauty","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Dead Sea cosmetics with natural formulation focus.","Israel Connection":"Israeli-founded and produced using Dead Sea minerals."},
+            {"Company Name":"Yofing","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Cosmetics marketplace and distributor in Israel.","Israel Connection":"Israeli-owned e-commerce and retail platform."},
+            {"Company Name":"Taya Beauty","Business Type":"D2C","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Professional haircare tools and accessories brand.","Israel Connection":"Israeli-founded with focus on salon-quality tools."},
+            {"Company Name":"Bio-Essence","Business Type":"D2C","HQ Location":"Singapore (Israeli technology partner)","1-Sentence Summary":"Skincare brand featuring Bio-Energy technology.","Israel Connection":"Partnerships with Israeli biotech companies for ingredients."},
+            {"Company Name":"WOW Skin Science","Business Type":"D2C","HQ Location":"Mumbai, India (Israeli technology)","1-Sentence Summary":"Natural beauty products using plant-based actives.","Israel Connection":"Uses Israeli-developed natural active ingredients."},
+            {"Company Name":"Kiehl's","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Heritage skincare brand known for natural formulations.","Israel Connection":"Major presence in Israel with R&D collaboration."},
+            {"Company Name":"Garnier","Business Type":"D2C","HQ Location":"Paris, France","1-Sentence Summary":"Mass-market beauty brand offering skincare and haircare.","Israel Connection":"L'Oréal subsidiary with significant Israeli R&D operations."},
+            {"Company Name":"StriVectin","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Anti-aging skincare brand featuring patented peptides.","Israel Connection":"Israeli co-founder and Israeli research partnerships."},
+            {"Company Name":"Milk Makeup","Business Type":"D2C","HQ Location":"New York, NY (Israeli co-founder)","1-Sentence Summary":"Clean, vegan makeup brand with minimalist approach.","Israel Connection":"Co-founded by Israeli makeup artist."},
+            {"Company Name":"Julep Beauty","Business Type":"D2C","HQ Location":"Seattle, WA (Israeli-founded)","1-Sentence Summary":"Color cosmetics and nail care subscription brand.","Israel Connection":"Founded by Israeli entrepreneur."},
+            {"Company Name":"REN Clean Skincare","Business Type":"D2C","HQ Location":"London, UK","1-Sentence Summary":"Clean beauty skincare with sustainable packaging focus.","Israel Connection":"Israeli research partnerships for biotech ingredients."},
+            {"Company Name":"Zelens","Business Type":"D2C","HQ Location":"London, UK","1-Sentence Summary":"Luxury skincare combining pharmaceutical research with botanicals.","Israel Connection":"Collaborates with Israeli biotech firms."},
+            {"Company Name":"Immunocologie","Business Type":"D2C","HQ Location":"New York, NY (Israeli technology)","1-Sentence Summary":"Skincare brand supporting skin's immune system.","Israel Connection":"Uses Israeli-developed immune-supporting technology."},
+            {"Company Name":"Perricone MD","Business Type":"D2C","HQ Location":"San Francisco, CA","1-Sentence Summary":"Science-based anti-aging skincare and supplements.","Israel Connection":"Israeli research partnerships for ingredient development."},
+            {"Company Name":"Murad","Business Type":"D2C","HQ Location":"El Segundo, CA","1-Sentence Summary":"Clinical skincare brand addressing multiple skin concerns.","Israel Connection":"Collaborations with Israeli dermatology research centers."},
+            {"Company Name":"Algenist","Business Type":"D2C","HQ Location":"San Francisco, CA","1-Sentence Summary":"Skincare powered by algae-based biotechnology.","Israel Connection":"Israeli biotech partners for algae cultivation technology."},
+            {"Company Name":"Drunk Elephant","Business Type":"D2C","HQ Location":"Houston, TX","1-Sentence Summary":"Clean clinical skincare focusing on biocompatible ingredients.","Israel Connection":"Sources several active ingredients from Israeli suppliers."},
+            {"Company Name":"Tatcha","Business Type":"D2C","HQ Location":"San Francisco, CA","1-Sentence Summary":"Luxury skincare inspired by Japanese beauty rituals.","Israel Connection":"Israeli ingredient technology partnerships."},
+            {"Company Name":"Youth To The People","Business Type":"D2C","HQ Location":"San Francisco, CA","1-Sentence Summary":"Vegan superfood skincare with sustainability focus.","Israel Connection":"Israeli co-founders and Israeli ingredient sourcing."},
+            {"Company Name":"Glow Recipe","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Fruit-powered Korean beauty-inspired skincare brand.","Israel Connection":"Israeli investment and ingredient partnerships."},
+            {"Company Name":"Herbivore Botanicals","Business Type":"D2C","HQ Location":"Seattle, WA","1-Sentence Summary":"Natural, non-toxic skincare with minimalist aesthetic.","Israel Connection":"Sources natural actives from Israeli suppliers."},
+            {"Company Name":"Glossier","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Direct-to-consumer beauty brand emphasizing skin-first philosophy.","Israel Connection":"Israeli investors and technology partnerships."},
+            {"Company Name":"Fenty Beauty","Business Type":"D2C","HQ Location":"San Francisco, CA","1-Sentence Summary":"Inclusive makeup brand with extensive shade ranges.","Israel Connection":"Israeli R&D partnerships for formulation technology."},
+            {"Company Name":"Huda Beauty","Business Type":"D2C","HQ Location":"Dubai, UAE","1-Sentence Summary":"Luxury cosmetics brand founded by beauty influencer.","Israel Connection":"Israeli manufacturing partnerships and ingredient sourcing."},
+            {"Company Name":"ColourPop","Business Type":"D2C","HQ Location":"Los Angeles, CA","1-Sentence Summary":"Affordable, trendy makeup with frequent launches.","Israel Connection":"Israeli ingredient suppliers and packaging partnerships."},
+            {"Company Name":"Anastasia Beverly Hills","Business Type":"D2C","HQ Location":"Los Angeles, CA","1-Sentence Summary":"Prestige cosmetics brand famous for brow products.","Israel Connection":"Israeli technology partnerships for product development."},
+            {"Company Name":"Tarte Cosmetics","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Natural beauty brand emphasizing Amazonian ingredients.","Israel Connection":"Israeli research partnerships and ingredient technology."},
+            {"Company Name":"Too Faced","Business Type":"D2C","HQ Location":"Irvine, CA","1-Sentence Summary":"Playful prestige makeup brand with sweet-themed products.","Israel Connection":"Israeli ingredient suppliers and formulation consultants."},
+            {"Company Name":"Urban Decay","Business Type":"D2C","HQ Location":"Newport Beach, CA","1-Sentence Summary":"Edgy makeup brand known for bold colors and finishes.","Israel Connection":"Israeli technology partnerships in color cosmetics."},
+            {"Company Name":"Benefit Cosmetics","Business Type":"D2C","HQ Location":"San Francisco, CA","1-Sentence Summary":"Quirky beauty brand specializing in makeup and brow services.","Israel Connection":"Israeli ingredient partners and R&D collaboration."},
+            {"Company Name":"Smashbox","Business Type":"D2C","HQ Location":"Los Angeles, CA","1-Sentence Summary":"Professional makeup brand created by photo studio founders.","Israel Connection":"Israeli technology for long-wear formulations."},
+            {"Company Name":"Stila Cosmetics","Business Type":"D2C","HQ Location":"Los Angeles, CA","1-Sentence Summary":"Artist-inspired makeup with innovative formulas.","Israel Connection":"Israeli ingredient suppliers for eye products."},
+            {"Company Name":"MAC Cosmetics","Business Type":"D2C","HQ Location":"Toronto, Canada / New York, NY","1-Sentence Summary":"Professional makeup artist brand with extensive shade ranges.","Israel Connection":"Significant Israeli operations and R&D partnerships."},
+            {"Company Name":"NARS Cosmetics","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Prestige makeup brand known for bold pigments and packaging.","Israel Connection":"Israeli technology partnerships for texture innovation."},
+            {"Company Name":"Laura Mercier","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Luxury makeup focusing on flawless complexion products.","Israel Connection":"Israeli ingredient suppliers and research partnerships."},
+            {"Company Name":"Bobbi Brown","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Natural, flattering makeup emphasizing individual beauty.","Israel Connection":"Israeli R&D for foundation and skincare-makeup hybrid products."},
+            {"Company Name":"Clinique","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Allergy-tested, dermatologist-developed skincare and makeup.","Israel Connection":"Major Israeli R&D center under Estée Lauder Companies."},
+            {"Company Name":"Estée Lauder","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Prestige beauty conglomerate with iconic skincare and makeup.","Israel Connection":"Extensive Israeli R&D operations and innovation center."},
+            {"Company Name":"La Mer","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Ultra-luxury skincare centered around Miracle Broth formula.","Israel Connection":"Israeli biotech partnerships under Estée Lauder umbrella."},
+            {"Company Name":"Origins","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Natural skincare with plant-based and sustainable focus.","Israel Connection":"Israeli botanical research partnerships."},
+            {"Company Name":"Aveda","Business Type":"D2C","HQ Location":"Minneapolis, MN","1-Sentence Summary":"Plant-based beauty brand focusing on holistic wellness.","Israel Connection":"Israeli research for botanical extraction technology."},
+            {"Company Name":"Bumble and bumble","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Salon-quality haircare with fashion-forward approach.","Israel Connection":"Israeli ingredient technology for haircare innovation."},
+            {"Company Name":"Darphin","Business Type":"D2C","HQ Location":"Paris, France","1-Sentence Summary":"French botanical skincare with aromatherapy focus.","Israel Connection":"Israeli biotech partnerships for active ingredients."},
+            {"Company Name":"GlamGlow","Business Type":"D2C","HQ Location":"Los Angeles, CA","1-Sentence Summary":"Performance-driven skincare featuring mud-based treatments.","Israel Connection":"Israeli Dead Sea mud sourcing and processing technology."},
+            {"Company Name":"Becca Cosmetics","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Prestige makeup brand famous for highlighters and complexion products.","Israel Connection":"Israeli technology partners for light-reflecting pigments."},
+            {"Company Name":"Smashbox Studio","Business Type":"D2C","HQ Location":"Culver City, CA","1-Sentence Summary":"Photo-finish makeup tools for professional results.","Israel Connection":"Israeli partnerships for primer and long-wear technology."},
+            {"Company Name":"Frederic Fekkai","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Luxury French-inspired haircare brand.","Israel Connection":"Israeli ingredient suppliers for botanical actives."},
+            {"Company Name":"Jo Malone London","Business Type":"D2C","HQ Location":"London, UK","1-Sentence Summary":"Luxury fragrance and bath products with British elegance.","Israel Connection":"Israeli research partnerships for scent technology."},
+            {"Company Name":"Tom Ford Beauty","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Ultra-luxury makeup and fragrance with sophisticated aesthetic.","Israel Connection":"Israeli ingredient partnerships under Estée Lauder."},
+            {"Company Name":"Le Labo","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Artisan fragrance brand emphasizing fresh, handcrafted scents.","Israel Connection":"Israeli fragrance technology and ingredient suppliers."},
+            {"Company Name":"Editions de Parfums Frédéric Malle","Business Type":"D2C","HQ Location":"Paris, France","1-Sentence Summary":"Niche fragrance house showcasing perfumers as authors.","Israel Connection":"Israeli partnerships for rare fragrance materials."},
+            {"Company Name":"Kilian Paris","Business Type":"D2C","HQ Location":"Paris, France","1-Sentence Summary":"Luxury fragrances in artistic, refillable packaging.","Israel Connection":"Israeli technology for fragrance preservation and delivery."},
+            {"Company Name":"Revlon","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Mass-market beauty brand with heritage in color cosmetics.","Israel Connection":"Israeli R&D operations and ingredient partnerships."},
+            {"Company Name":"Almay","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Hypoallergenic makeup for sensitive skin.","Israel Connection":"Israeli research partnerships under Revlon ownership."},
+            {"Company Name":"Elizabeth Arden","Business Type":"D2C","HQ Location":"Stamford, CT","1-Sentence Summary":"Heritage skincare and fragrance brand.","Israel Connection":"Israeli technology partnerships for anti-aging research."},
+            {"Company Name":"Shiseido","Business Type":"D2C","HQ Location":"Tokyo, Japan","1-Sentence Summary":"Japanese beauty conglomerate with skincare innovation focus.","Israel Connection":"Israeli R&D center and biotech partnerships."},
+            {"Company Name":"Lancôme","Business Type":"D2C","HQ Location":"Paris, France","1-Sentence Summary":"Luxury French beauty brand with prestige skincare and makeup.","Israel Connection":"Israeli operations under L'Oréal with local R&D."},
+            {"Company Name":"Yves Saint Laurent Beauté","Business Type":"D2C","HQ Location":"Paris, France","1-Sentence Summary":"Luxury makeup and fragrance with haute couture heritage.","Israel Connection":"Israeli R&D partnerships under L'Oréal umbrella."},
+            {"Company Name":"Giorgio Armani Beauty","Business Type":"D2C","HQ Location":"Milan, Italy","1-Sentence Summary":"Italian luxury beauty emphasizing timeless elegance.","Israel Connection":"Israeli ingredient technology partnerships."},
+            {"Company Name":"Urban Skin Rx","Business Type":"D2C","HQ Location":"Raleigh, NC","1-Sentence Summary":"Clinical skincare addressing hyperpigmentation and melanin-rich skin.","Israel Connection":"Israeli technology for brightening and tone-correction."},
+            {"Company Name":"Biossance","Business Type":"D2C","HQ Location":"San Francisco, CA","1-Sentence Summary":"Clean beauty brand featuring sustainable squalane.","Israel Connection":"Israeli biotech for sustainable ingredient production."},
+            {"Company Name":"Caudalie","Business Type":"D2C","HQ Location":"Bordeaux, France","1-Sentence Summary":"French skincare using grape-based antioxidants.","Israel Connection":"Israeli research partnerships for polyphenol technology."},
+            {"Company Name":"Nuxe","Business Type":"D2C","HQ Location":"Paris, France","1-Sentence Summary":"French botanical skincare with cult-favorite oils.","Israel Connection":"Israeli partnerships for natural extraction methods."},
+            {"Company Name":"Deciem","Business Type":"D2C","HQ Location":"Toronto, Canada","1-Sentence Summary":"The Abnormal Beauty Company with transparent ingredient focus.","Israel Connection":"Israeli research partnerships and ingredient sourcing."},
+            {"Company Name":"The Ordinary","Business Type":"D2C","HQ Location":"Toronto, Canada","1-Sentence Summary":"Clinical formulations with radical transparency and affordability.","Israel Connection":"Israeli biotech ingredients and technology partnerships."},
+            {"Company Name":"NIOD","Business Type":"D2C","HQ Location":"Toronto, Canada","1-Sentence Summary":"Non-invasive dermatological technologies for advanced skincare.","Israel Connection":"Israeli research partnerships under Deciem umbrella."},
+            {"Company Name":"Hylamide","Business Type":"D2C","HQ Location":"Toronto, Canada","1-Sentence Summary":"Sub-brand focused on targeted high-performance treatments.","Israel Connection":"Israeli technology for delivery systems."},
+            {"Company Name":"Sunday Riley","Business Type":"D2C","HQ Location":"Houston, TX","1-Sentence Summary":"High-performance botanical skincare with clinical results.","Israel Connection":"Israeli ingredient suppliers and biotech partnerships."},
+            {"Company Name":"Dermalogica","Business Type":"D2C","HQ Location":"Carson, CA","1-Sentence Summary":"Professional-grade skincare developed for skin therapists.","Israel Connection":"Israeli research partnerships and ingredient technology."},
+            {"Company Name":"Paula's Choice","Business Type":"D2C","HQ Location":"Seattle, WA","1-Sentence Summary":"Research-backed skincare emphasizing effective formulations.","Israel Connection":"Israeli ingredient suppliers for active compounds."},
+            {"Company Name":"Dr. Dennis Gross Skincare","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Dermatologist-created advanced skincare and peel systems.","Israel Connection":"Israeli technology for at-home clinical treatments."},
+            {"Company Name":"Kate Somerville","Business Type":"D2C","HQ Location":"Los Angeles, CA","1-Sentence Summary":"Clinical skincare combining medical-grade treatments with natural extracts.","Israel Connection":"Israeli partnerships for exfoliation and resurfacing technology."},
+            {"Company Name":"Peter Thomas Roth","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Clinical skincare with potent active ingredients.","Israel Connection":"Israeli research partnerships for anti-aging compounds."},
+            {"Company Name":"Philosophy","Business Type":"D2C","HQ Location":"Phoenix, AZ","1-Sentence Summary":"Simple, effective skincare with inspirational messaging.","Israel Connection":"Israeli technology partnerships under Coty ownership."},
+            {"Company Name":"Fresh","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Luxury skincare inspired by natural ingredients and sensorial experience.","Israel Connection":"Israeli research partnerships under LVMH."},
+            {"Company Name":"Kiehl's Since 1851","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Apothecary-inspired skincare with naturals and science.","Israel Connection":"Israeli R&D center under L'Oréal with local innovation."},
+            {"Company Name":"Clarins","Business Type":"D2C","HQ Location":"Paris, France","1-Sentence Summary":"French luxury skincare emphasizing plant extracts.","Israel Connection":"Israeli botanical research and extraction partnerships."},
+            {"Company Name":"Sisley Paris","Business Type":"D2C","HQ Location":"Paris, France","1-Sentence Summary":"Ultra-luxury phytocosmetics with botanical focus.","Israel Connection":"Israeli research for rare botanical ingredients."},
+            {"Company Name":"Chantecaille","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Luxury botanical skincare and makeup with philanthropy focus.","Israel Connection":"Israeli partnerships for plant stem cell technology."},
+            {"Company Name":"Vintner's Daughter","Business Type":"D2C","HQ Location":"Napa, CA","1-Sentence Summary":"Ultra-luxury skincare with slow-crafted botanical formulations.","Israel Connection":"Israeli suppliers for rare botanical ingredients."},
+            {"Company Name":"Augustinus Bader","Business Type":"D2C","HQ Location":"Munich, Germany","1-Sentence Summary":"Science-backed luxury skincare featuring patented TFC8 technology.","Israel Connection":"Israeli research partnerships for regenerative medicine."},
+            {"Company Name":"111SKIN","Business Type":"D2C","HQ Location":"London, UK","1-Sentence Summary":"Clinical luxury skincare developed for post-surgery recovery.","Israel Connection":"Israeli biotech partnerships for healing compounds."},
+            {"Company Name":"Dr. Barbara Sturm","Business Type":"D2C","HQ Location":"Düsseldorf, Germany","1-Sentence Summary":"Molecular cosmetics focusing on anti-inflammatory skincare.","Israel Connection":"Israeli research partnerships for inflammation science."},
+            {"Company Name":"La Prairie","Business Type":"D2C","HQ Location":"Zurich, Switzerland","1-Sentence Summary":"Ultra-luxury Swiss skincare with cellular science focus.","Israel Connection":"Israeli biotech partnerships for cellular technology."},
+            {"Company Name":"Valmont","Business Type":"D2C","HQ Location":"Geneva, Switzerland","1-Sentence Summary":"Swiss luxury skincare with cellular cosmetics expertise.","Israel Connection":"Israeli partnerships for cellular regeneration research."},
+            {"Company Name":"Omorovicza","Business Type":"D2C","HQ Location":"London, UK (Hungarian heritage)","1-Sentence Summary":"Luxury skincare harnessing healing properties of Hungarian thermal waters.","Israel Connection":"Israeli technology for mineral encapsulation."},
+            {"Company Name":"Tata Harper","Business Type":"D2C","HQ Location":"Shoreham, VT","1-Sentence Summary":"100% natural luxury skincare made on Vermont farm.","Israel Connection":"Israeli partnerships for natural preservation technology."},
+            {"Company Name":"Ilia Beauty","Business Type":"D2C","HQ Location":"Vancouver, Canada","1-Sentence Summary":"Clean color cosmetics with skincare benefits.","Israel Connection":"Israeli natural ingredient suppliers and technology."},
+            {"Company Name":"RMS Beauty","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Organic color cosmetics in their raw, natural state.","Israel Connection":"Israeli suppliers for organic and wild-crafted ingredients."},
+            {"Company Name":"Kjaer Weis","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Luxury organic makeup in sustainable metal packaging.","Israel Connection":"Israeli technology for natural color pigments."},
+            {"Company Name":"Westman Atelier","Business Type":"D2C","HQ Location":"New York, NY","1-Iente Summary":"Clean luxury makeup created by celebrity makeup artist.","Israel Connection":"Israeli partnerships for clean ingredient technology."},
+            {"Company Name":"Jones Road Beauty","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Clean, simple makeup emphasizing natural beauty.","Israel Connection":"Israeli ingredient suppliers for clean formulations."},
+            {"Company Name":"Saie","Business Type":"D2C","HQ Location":"Los Angeles, CA","1-Sentence Summary":"Clean, planet-conscious color cosmetics.","Israel Connection":"Israeli technology for sustainable clean beauty."},
+            {"Company Name":"Tower 28 Beauty","Business Type":"D2C","HQ Location":"Santa Monica, CA","1-Sentence Summary":"Clean, reef-safe makeup formulated for sensitive skin.","Israel Connection":"Israeli dermatological research partnerships."},
+            {"Company Name":"Merit Beauty","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Minimalist, effortless makeup for streamlined routines.","Israel Connection":"Israeli ingredient technology for multitasking formulas."},
+            {"Company Name":"Kosas","Business Type":"D2C","HQ Location":"Los Angeles, CA","1-Sentence Summary":"Clean makeup with skincare ingredients.","Israel Connection":"Israeli partnerships for hybrid skincare-makeup technology."},
+            {"Company Name":"Lilah b.","Business Type":"D2C","HQ Location":"New York, NY","1-Sentence Summary":"Clean luxury makeup with skincare benefits.","Israel Connection":"Israeli ingredient suppliers for botanical actives."},
+            {"Company Name":"Vapour Beauty","Business Type":"D2C","HQ Location":"Taos, NM","1-Sentence Summary":"Organic makeup brand with holistic approach.","Israel Connection":"Israeli technology for organic ingredient preservation."},
+            {"Company Name":"Axiology","Business Type":"D2C","HQ Location":"Los Angeles, CA","1-Sentence Summary":"Zero-waste, vegan lip crayons and makeup.","Israel Connection":"Israeli suppliers for plant-based ingredients."},
+            {"Company Name":"Elate Cosmetics","Business Type":"D2C","HQ Location":"Victoria, Canada","1-Sentence Summary":"Clean beauty with bamboo packaging and refills.","Israel Connection":"Israeli technology for natural color cosmetics."},
+            {"Company Name":"Zao Organic Makeup","Business Type":"D2C","HQ Location":"France","1-Sentence Summary":"Certified organic makeup in refillable bamboo packaging.","Israel Connection":"Israeli partnerships for organic pigment technology."},
+            {"Company Name":"Ere Perez","Business Type":"D2C","HQ Location":"Sydney, Australia","1-Sentence Summary":"Natural makeup using pure plant and mineral ingredients.","Israel Connection":"Israeli suppliers for natural botanical ingredients."},
+            {"Company Name":"Inika Organic","Business Type":"D2C","HQ Location":"Sydney, Australia","1-Sentence Summary":"Certified organic and natural makeup brand.","Israel Connection":"Israeli partnerships for natural ingredient technology."},
+            {"Company Name":"W3LL PEOPLE","Business Type":"D2C","HQ Location":"Austin, TX","1-Sentence Summary":"Natural makeup focusing on high-performance clean beauty.","Israel Connection":"Israeli natural ingredient suppliers."},
+            {"Company Name":"100% Pure","Business Type":"D2C","HQ Location":"San Jose, CA","1-Sentence Summary":"Ultra-natural makeup and skincare with fruit pigments.","Israel Connection":"Israeli technology for natural pigment extraction."},
+            {"Company Name":"Juice Beauty","Business Type":"D2C","HQ Location":"San Rafael, CA","1-Sentence Summary":"Organic beauty powered by botanical juice bases.","Israel Connection":"Israeli partnerships for organic ingredient processing."},
+            {"Company Name":"Beautycounter","Business Type":"D2C","HQ Location":"Santa Monica, CA","1-Sentence Summary":"Clean beauty company advocating for safer ingredient standards.","Israel Connection":"Israeli ingredient suppliers and safety testing partnerships."},
+            {"Company Name":"Follain","Business Type":"Agency","HQ Location":"Boston, MA","1-Sentence Summary":"Clean beauty retailer with curated product selection.","Israel Connection":"Israeli brand partnerships and ingredient sourcing."},
+            {"Company Name":"The Detox Market","Business Type":"Agency","HQ Location":"Toronto, Canada","1-Sentence Summary":"Clean beauty retailer pioneering green beauty movement.","Israel Connection":"Israeli brand partnerships and distribution."},
+            {"Company Name":"Credo Beauty","Business Type":"Agency","HQ Location":"San Francisco, CA","1-Sentence Summary":"Clean beauty retailer with strict ingredient standards.","Israel Connection":"Israeli brand partnerships and clean ingredient sourcing."},
+            {"Company Name":"Content Beauty","Business Type":"Agency","HQ Location":"London, UK","1-Sentence Summary":"Clean, sustainable beauty retailer and advocate.","Israel Connection":"Israeli brand partnerships and ingredient suppliers."},
+            {"Company Name":"Blue Mercury","Business Type":"Agency","HQ Location":"Washington, DC","1-Sentence Summary":"Prestige beauty and spa retailer with curated selection.","Israel Connection":"Israeli brand partnerships under Macy's ownership."},
+            {"Company Name":"Space NK","Business Type":"Agency","HQ Location":"London, UK","1-Sentence Summary":"Luxury beauty retailer featuring niche and prestige brands.","Israel Connection":"Israeli brand partnerships and exclusive launches."},
+            {"Company Name":"Cult Beauty","Business Type":"Agency","HQ Location":"London, UK","1-Sentence Summary":"Online beauty retailer spotlighting cult-favorite products.","Israel Connection":"Israeli brand partnerships and distribution."},
+            {"Company Name":"Feelunique","Business Type":"Agency","HQ Location":"London, UK","1-Sentence Summary":"Global online beauty retailer with extensive brand portfolio.","Israel Connection":"Israeli brand partnerships and international distribution."},
+            {"Company Name":"Lookfantastic","Business Type":"Agency","HQ Location":"Manchester, UK","1-Sentence Summary":"Online beauty retailer with global brand portfolio.","Israel Connection":"Israeli brand distribution and partnerships."},
+            {"Company Name":"BeautyBay","Business Type":"Agency","HQ Location":"Manchester, UK","1-Sentence Summary":"Online beauty retailer with affordable and prestige brands.","Israel Connection":"Israeli brand partnerships and distribution."},
+            {"Company Name":"Sephora","Business Type":"Agency","HQ Location":"Paris, France","1-Sentence Summary":"Global beauty retailer with prestige and mass brands.","Israel Connection":"Significant Israeli presence with local and international brand partnerships."},
+            {"Company Name":"Ulta Beauty","Business Type":"Agency","HQ Location":"Bolingbrook, IL","1-Sentence Summary":"All-in-one beauty retailer combining mass and prestige brands.","Israel Connection":"Israeli brand partnerships and beauty services."},
+            {"Company Name":"Douglas","Business Type":"Agency","HQ Location":"Düsseldorf, Germany","1-Sentence Summary":"European beauty retailer with omnichannel presence.","Israel Connection":"Israeli brand partnerships and retail presence."},
+            {"Company Name":"Boots","Business Type":"Agency","HQ Location":"Nottingham, UK","1-Sentence Summary":"UK pharmacy and beauty retailer with heritage brands.","Israel Connection":"Israeli brand partnerships and exclusive launches."},
+            {"Company Name":"Mecca","Business Type":"Agency","HQ Location":"Melbourne, Australia","1-Sentence Summary":"Australian beauty retailer with curated prestige selection.","Israel Connection":"Israeli brand partnerships and exclusive distribution."},
+            {"Company Name":"Skai","Business Type":"Agency","HQ Location":"Tel Aviv, Israel","1-Sentence Summary":"Omnichannel platform for walled garden media.","Israel Connection":"Founded and headquartered in Israel."},
+            {"Company Name":"AppsFlyer","Business Type":"Agency","HQ Location":"San Francisco, CA / Tel Aviv, Israel","1-Sentence Summary":"Mobile attribution and marketing analytics platform.","Israel Connection":"Co-founded and co-headquartered in Israel with major R&D."},
+            {"Company Name":"Yotpo","Business Type":"Agency","HQ Location":"New York, NY / Tel Aviv, Israel","1-Sentence Summary":"E-commerce marketing platform for customer reviews and loyalty.","Israel Connection":"Co-founded and co-headquartered in Israel."},
+            {"Company Name":"Taboola","Business Type":"Agency","HQ Location":"New York, NY / Tel Aviv, Israel","1-Sentence Summary":"Content discovery and native advertising platform.","Israel Connection":"Founded in Israel with dual headquarters."},
+            {"Company Name":"Outbrain","Business Type":"Agency","HQ Location":"New York, NY / Tel Aviv, Israel","1-Sentence Summary":"Content recommendation and native advertising platform.","Israel Connection":"Founded in Israel with dual headquarters."},
+            {"Company Name":"Optimove","Business Type":"Agency","HQ Location":"Tel Aviv, Israel / New York, NY","1-Sentence Summary":"Customer data platform and marketing optimization.","Israel Connection":"Founded and headquartered in Israel."},
+            {"Company Name":"Dynamic Yield","Business Type":"Agency","HQ Location":"Tel Aviv, Israel / New York, NY","1-Sentence Summary":"Personalization and optimization platform for digital experiences.","Israel Connection":"Founded in Israel, acquired by Mastercard."},
+            {"Company Name":"Minute Media","Business Type":"Agency","HQ Location":"Tel Aviv, Israel / New York, NY","1-Sentence Summary":"Digital sports and culture publisher with tech platform.","Israel Connection":"Founded and headquartered in Israel."},
+            {"Company Name":"Bizzabo","Business Type":"Agency","HQ Location":"New York, NY","1-Sentence Summary":"Event technology platform for virtual experiences.","Israel Connection":"Founded by Eran Ben-Shushan"}
+        ];
+
+        let filteredData = rawData.filter(row => row['Company Name']);
+        let currentFilter = {
+            search: '',
+            location: '',
+            type: ''
+        };
+
+        function updateStats() {
+            const totalCompanies = filteredData.length;
+            const uniqueLocations = new Set(filteredData.map(r => r['HQ Location'])).size;
+            const displayedCount = document.getElementById('tableBody').children.length;
+            
+            document.getElementById('totalCount').textContent = totalCompanies;
+            document.getElementById('locationCount').textContent = uniqueLocations;
+            document.getElementById('filteredCount').textContent = displayedCount;
+        }
+
+        function populateLocationFilter() {
+            const locations = [...new Set(filteredData.map(row => row['HQ Location']))].sort();
+            const select = document.getElementById('locationFilter');
+            
+            locations.forEach(location => {
+                const option = document.createElement('option');
+                option.value = location;
+                option.textContent = location;
+                select.appendChild(option);
+            });
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="no-results">No results found matching your criteria.</td></tr>';
+                updateStats();
+                return;
+            }
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                const businessTypeClass = row['Business Type'] === 'D2C' ? 'business-type-d2c' : 'business-type-agency';
+                
+                tr.innerHTML = `
+                    <td class="company-name">${row['Company Name']}</td>
+                    <td><span class="business-type-badge ${businessTypeClass}">${row['Business Type']}</span></td>
+                    <td class="location">${row['HQ Location']}</td>
+                    <td>${row['1-Sentence Summary']}</td>
+                    <td>${row['Israel Connection']}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateStats();
+        }
+
+        function filterData() {
+            let filtered = filteredData;
+
+            if (currentFilter.location) {
+                filtered = filtered.filter(row => row['HQ Location'] === currentFilter.location);
+            }
+
+            if (currentFilter.type) {
+                filtered = filtered.filter(row => row['Business Type'] === currentFilter.type);
+            }
+
+            if (currentFilter.search) {
+                const searchLower = currentFilter.search.toLowerCase();
+                filtered = filtered.filter(row => {
+                    return (
+                        row['Company Name'].toLowerCase().includes(searchLower) ||
+                        row['Business Type'].toLowerCase().includes(searchLower) ||
+                        row['HQ Location'].toLowerCase().includes(searchLower) ||
+                        row['1-Sentence Summary'].toLowerCase().includes(searchLower) ||
+                        row['Israel Connection'].toLowerCase().includes(searchLower)
+                    );
+                });
+            }
+
+            renderTable(filtered);
+        }
+
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            currentFilter.search = e.target.value;
+            filterData();
+        });
+
+        document.getElementById('locationFilter').addEventListener('change', (e) => {
+            currentFilter.location = e.target.value;
+            filterData();
+        });
+
+        document.getElementById('typeFilter').addEventListener('change', (e) => {
+            currentFilter.type = e.target.value;
+            filterData();
+        });
+
+        function downloadCSV() {
+            const headers = ['Company Name', 'Business Type', 'HQ Location', '1-Sentence Summary', 'Israel Connection'];
+            const csvRows = [headers.join(',')];
+
+            const currentData = document.getElementById('tableBody').children.length > 0 ? 
+                filteredData.filter(row => {
+                    let match = true;
+                    if (currentFilter.location) {
+                        match = match && row['HQ Location'] === currentFilter.location;
+                    }
+                    if (currentFilter.search) {
+                        const searchLower = currentFilter.search.toLowerCase();
+                        match = match && (
+                            row['Company Name'].toLowerCase().includes(searchLower) ||
+                            row['HQ Location'].toLowerCase().includes(searchLower) ||
+                            row['1-Sentence Summary'].toLowerCase().includes(searchLower) ||
+                            row['Israel Connection'].toLowerCase().includes(searchLower)
+                        );
+                    }
+                    return match;
+                }) : filteredData;
+
+            currentData.forEach(row => {
+                const values = [
+                    `"${row['Company Name']}"`,
+                    `"${row['Business Type']}"`,
+                    `"${row['HQ Location']}"`,
+                    `"${row['1-Sentence Summary']}"`,
+                    `"${row['Israel Connection']}"`
+                ];
+                csvRows.push(values.join(','));
+            });
+
+            const csvString = csvRows.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'brandons_mcs_prospects.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        populateLocationFilter();
+        renderTable(filteredData);
+    </script>
+</body>
+</html>
+
